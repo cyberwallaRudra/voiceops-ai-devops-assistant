@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VoiceOps · Acoustic Infrastructure Deck</title>
+
+  <style>
+    /* =========================================================
+       DESIGN SYSTEM — TACTILE SWISS HARDWARE DECK
+    ========================================================= */
+    :root {
+      --bg-chassis: #eceae4;
+      --surface-paper: #f7f6f2;
+      --surface-white: #ffffff;
+      --surface-ink: #141413;
+      --surface-ink-soft: #1f1f1d;
+
+      --border-hairline: rgba(20, 20, 19, 0.12);
+      --border-strong: rgba(20, 20, 19, 0.25);
+
+      --ink-primary: #141413;
+      --ink-secondary: #52514d;
+      --ink-muted: #85837d;
+
+      --signal-orange: #ff4d00;
+      --signal-orange-soft: rgba(255, 77, 0, 0.1);
+      --signal-emerald: #009e60;
+      --signal-amber: #d97706;
+      --signal-crimson: #dc2626;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-chassis);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Subtle tactile dot grid */
+    body {
+      background-image: radial-gradient(rgba(20, 20, 19, 0.11) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* =========================================================
+       MAIN DECK CONTAINER
+    ========================================================= */
+    .deck-wrapper {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* =========================================================
+       TOP HARDWARE HEADER BAR
+    ========================================================= */
+    .header-strip {
+      background: var(--surface-paper);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 2px 10px rgba(20, 20, 19, 0.04);
+    }
+
+    .brand-unit {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hardware-switch-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--surface-ink);
+      color: var(--surface-paper);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .hardware-switch-icon::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--signal-orange);
+    }
+
+    .brand-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .model-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: var(--bg-chassis);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+      letter-spacing: 0.06em;
+    }
+
+    .brand-tagline {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .telemetry-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .status-tag.online {
+      background: var(--surface-ink);
+      color: #ffffff;
+      border-color: var(--surface-ink);
+    }
+
+    .status-tag.online .dot {
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+    }
+
+    /* =========================================================
+       ACOUSTIC OSCILLOSCOPE & CONTROL DECK (FULL-WIDTH MODULE)
+    ========================================================= */
+    .acoustic-deck {
+      background: var(--surface-ink);
+      color: var(--surface-paper);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 16px 40px rgba(20, 20, 19, 0.14);
+    }
+
+    .scope-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scope-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .state-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--signal-orange);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .state-indicator.listening {
+      color: #34d399;
+    }
+
+    .state-indicator.speaking {
+      color: #fb923c;
+    }
+
+    .rms-meter-text {
+      color: #a1a1aa;
+    }
+
+    .scope-screen {
+      background: #0c0c0b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #oscilloscope {
+      width: 100%;
+      height: 82px;
+      display: block;
+    }
+
+    .vu-strip {
+      display: grid;
+      grid-template-columns: repeat(28, 1fr);
+      gap: 4px;
+      height: 10px;
+      margin-top: 8px;
+    }
+
+    .vu-bar {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 2px;
+      transition: background-color 0.08s ease;
+    }
+
+    .vu-bar.lit {
+      background: var(--signal-orange);
+    }
+
+    .vu-bar.lit-green {
+      background: #22c55e;
+    }
+
+    /* Right side of Acoustic Deck: Controls */
+    .deck-controls {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      padding-left: 24px;
+    }
+
+    .deck-prompt-line {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.5;
+      color: #e4e4e7;
+      min-height: 46px;
+    }
+
+    .button-cluster {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-launch {
+      flex: 1;
+      min-width: 190px;
+      height: 48px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--signal-orange);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-launch:hover:not(:disabled) {
+      background: #ff621f;
+      transform: translateY(-1px);
+    }
+
+    .btn-launch:disabled {
+      background: #1f2922;
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      cursor: default;
+    }
+
+    .btn-tactile {
+      height: 48px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f4f4f5;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-tactile:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-tactile.muted {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: #f59e0b;
+      color: #fbbf24;
+    }
+
+    .btn-tactile.end:hover {
+      background: rgba(220, 38, 38, 0.25);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .deck-footnote {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #71717a;
+    }
+
+    /* =========================================================
+       LOWER SPLIT WORKSPACE: TRANSCRIPT & TOOL EXECUTION
+    ========================================================= */
+    .split-workspace {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .sheet-panel {
+      background: var(--surface-paper);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      min-height: 520px;
+      max-height: 640px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(20, 20, 19, 0.04);
+    }
+
+    .sheet-header {
+      padding: 16px 20px;
+      background: var(--surface-white);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sheet-title-group small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--signal-orange);
+      margin-bottom: 2px;
+    }
+
+    .sheet-title-group h2 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sheet-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--bg-chassis);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+    }
+
+    /* Interactive Voice Prompt Matrix */
+    .prompt-matrix {
+      padding: 12px 20px;
+      background: #f1efe9;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .prompt-tag {
+      padding: 6px 11px;
+      border-radius: 7px;
+      background: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .prompt-tag:hover {
+      border-color: var(--signal-orange);
+      color: var(--signal-orange);
+      transform: translateY(-1px);
+    }
+
+    .port-builder {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: 7px;
+      padding: 2px 4px 2px 9px;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .port-builder input {
+      width: 54px;
+      border: none;
+      background: var(--bg-chassis);
+      border-radius: 4px;
+      padding: 3px 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .port-builder input:focus {
+      box-shadow: 0 0 0 1.5px var(--signal-orange);
+    }
+
+    /* Transcript Feed */
+    .feed-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg-row {
+      max-width: 84%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      animation: popIn 0.2s ease-out both;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-row.agent {
+      align-self: flex-start;
+      background: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-row.you {
+      align-self: flex-end;
+      background: var(--surface-ink);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--signal-orange);
+    }
+
+    .msg-row.you .msg-header {
+      color: #a1a1aa;
+    }
+
+    .msg-row p {
+      font-size: 13.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .empty-box {
+      margin: auto;
+      max-width: 340px;
+      text-align: center;
+      padding: 28px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    /* Tool Telemetry Cards */
+    .tool-item {
+      background: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      border-left: 4px solid var(--signal-emerald);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      animation: popIn 0.2s ease-out both;
+    }
+
+    .tool-item.error {
+      border-left-color: var(--signal-crimson);
+    }
+
+    .tool-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .tool-status-pill {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      background: rgba(0, 158, 96, 0.1);
+      color: var(--signal-emerald);
+    }
+
+    .tool-item.error .tool-status-pill {
+      background: rgba(220, 38, 38, 0.1);
+      color: var(--signal-crimson);
+    }
+
+    .tool-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .shell-block {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-ink);
+      color: #f4f4f5;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .shell-block code {
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .shell-block code::before {
+      content: "$ ";
+      color: var(--signal-orange);
+    }
+
+    .copy-shell {
+      flex-shrink: 0;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    .copy-shell:hover {
+      background: var(--signal-orange);
+    }
+
+    .tool-footnote {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* =========================================================
+       RESPONSIVE
+    ========================================================= */
+    @media (max-width: 980px) {
+      .acoustic-deck {
+        grid-template-columns: 1fr;
+      }
+      .deck-controls {
+        border-left: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-left: 0;
+        padding-top: 16px;
+      }
+      .split-workspace {
+        grid-template-columns: 1fr;
+      }
+      .sheet-panel {
+        min-height: 420px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Hidden compatibility anchor so stale cached scripts never throw null errors -->
+  <div id="orb" style="display:none;"></div>
+
+  <div class="deck-wrapper">
+    <!-- HEADER -->
+    <header class="header-strip">
+      <div class="brand-unit">
+        <div class="hardware-switch-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M12 3v18M7 8v8M17 8v8M3 11v2M21 11v2" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">
+            VoiceOps
+            <span class="model-code">UNIT-01 // LIVE</span>
+          </div>
+          <div class="brand-tagline">Conversational System &amp; Infrastructure Diagnostics</div>
+        </div>
+      </div>
+
+      <div class="telemetry-pills">
+        <div id="connBadge" class="status-tag">
+          <span class="dot"></span>
+          <span>Offline</span>
+        </div>
+        <div id="sessionClock" class="status-tag">00:00</div>
+        <div class="status-tag">16kHz PCM → 24kHz</div>
+      </div>
+    </header>
+
+    <!-- ACOUSTIC OSCILLOSCOPE & CONTROLS -->
+    <section class="acoustic-deck">
+      <div class="scope-panel">
+        <div class="scope-topbar">
+          <span id="statePill" class="state-indicator">STANDBY</span>
+          <span id="rmsReadout" class="rms-meter-text">INPUT: 0.0% RMS</span>
+        </div>
+
+        <div class="scope-screen">
+          <canvas id="oscilloscope" width="760" height="82"></canvas>
+          <div id="vuBars" class="vu-strip" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="deck-controls">
+        <div id="status" class="deck-prompt-line">
+          System ready. Press Start VoiceOps to connect your microphone.
+        </div>
+
+        <div class="button-cluster">
+          <button id="talk" class="btn-launch">
+            🎙 Start VoiceOps
+          </button>
+          <button id="muteBtn" class="btn-tactile hidden">Mute</button>
+          <button id="interruptBtn" class="btn-tactile hidden">Stop AI</button>
+          <button id="stopBtn" class="btn-tactile end hidden">Disconnect</button>
+        </div>
+
+        <div class="deck-footnote">
+          Tip: Headphones prevent echo and enable instant voice barge-in.
+        </div>
+      </div>
+    </section>
+
+    <!-- LOWER SPLIT WORKSPACE -->
+    <main class="split-workspace">
+      <!-- LEFT: LIVE TRANSCRIPT -->
+      <section class="sheet-panel">
+        <div class="sheet-header">
+          <div class="sheet-title-group">
+            <small>Audio Stream Log</small>
+            <h2>Live Transcript</h2>
+          </div>
+          <div class="sheet-actions">
+            <button id="exportBtn" class="mini-btn">Export .md</button>
+            <button id="clearTxBtn" class="mini-btn">Clear</button>
+          </div>
+        </div>
+
+        <div class="prompt-matrix">
+          <button class="prompt-tag" data-prompt="What's my CPU usage?">CPU Load</button>
+          <button class="prompt-tag" data-prompt="Check memory usage.">Memory</button>
+          <button class="prompt-tag" data-prompt="Check disk space.">Disk Space</button>
+          <button class="prompt-tag" data-prompt="Show running Docker containers.">Docker PS</button>
+          <button class="prompt-tag" data-prompt="Explain CrashLoopBackOff.">K8s Debug</button>
+
+          <div class="port-builder">
+            <span>Port</span>
+            <input id="portInput" type="number" value="8080" min="1" max="65535" aria-label="Port number" />
+            <button id="portChip" class="prompt-tag" style="border:none;background:var(--bg-chassis);padding:4px 8px;" data-prompt="Check localhost port 8080.">
+              Probe
+            </button>
+          </div>
+        </div>
+
+        <div id="transcript" class="feed-scroll">
+          <div class="empty-box">
+            Your conversation transcript will appear here in real time once you start a live session.
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: DIAGNOSTIC TOOL EXECUTION -->
+      <section class="sheet-panel">
+        <div class="sheet-header">
+          <div class="sheet-title-group">
+            <small>Read-Only Sandbox</small>
+            <h2>Executed Diagnostics</h2>
+          </div>
+          <span id="toolCounter" class="status-tag" style="height:26px;font-size:10px;">
+            0 Actions
+          </span>
+        </div>
+
+        <div id="activity" class="feed-scroll">
+          <div class="empty-box">
+            Commands and system checks executed by VoiceOps will appear here with copyable shell snippets.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/main.js?v=3"></script>
+</body>
+</html>
